@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NotesHub - Subjects</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f6f8ff, #e3f2fd);
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+      border-bottom-left-radius: 30px;
+      border-bottom-right-radius: 30px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    header p { font-size: 1.1rem; }
+
+    .search-container { text-align: center; margin: 30px auto; }
+    .search-container input {
+      width: 60%; padding: 15px 20px; border-radius: 50px;
+      border: none; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      font-size: 1.1rem; transition: all 0.3s ease;
+    }
+    .search-container input:focus {
+      outline: none; box-shadow: 0 8px 25px rgba(0,0,0,0.2); transform: scale(1.02);
+    }
+
+    .subjects-container {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 25px; padding: 20px;
+    }
+
+    .subject-card {
+      background: linear-gradient(145deg, #ffffff, #e6f0ff);
+      width: 220px; padding: 40px 20px; text-align: center;
+      border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      transition: all 0.4s ease; cursor: pointer;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+
+    .subject-card h3 {
+      color: #2575fc; font-size: 1.5rem; font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #f0f0f0;
+      color: #555;
+      font-weight: 500;
+      margin-top: 40px;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+    }
+
+    .notes-page { display: none; text-align: center; padding: 40px 20px; }
+    .notes-page.active { display: block; }
+
+    .back-btn {
+      background: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover { background: #6a11cb; }
+
+    .upload-section {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upload-section input[type="file"] { display: none; }
+
+    .upload-label {
+      background: #6a11cb;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .upload-label:hover { background: #2575fc; }
+
+    .file-info { font-size: 0.9rem; color: #333; margin-top: 10px; }
+
+    @media (max-width: 600px) {
+      .search-container input { width: 80%; }
+      .subject-card { width: 80%; padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>NotesHub</h1>
+    <p>Find notes by subject</p>
+  </header>
+
+  <div id="mainPage">
+    <div class="search-container">
+      <input type="text" id="searchBar" placeholder="Search subjects...">
+    </div>
+
+    <div class="subjects-container" id="subjectsContainer">
+      <div class="subject-card" data-subject="Mathematics"><h3>Mathematics</h3></div>
+      <div class="subject-card" data-subject="TOC"><h3>TOC</h3></div>
+      <div class="subject-card" data-subject="BCN"><h3>BCN</h3></div>
+      <div class="subject-card" data-subject="DS"><h3>DS</h3></div>
+      <div class="subject-card" data-subject="OS"><h3>OS</h3></div>
+      <div class="subject-card" data-subject="DBMS"><h3>DBMS</h3></div>
+      <div class="subject-card" data-subject="Cyber Security"><h3>Cyber Security</h3></div>
+      <div class="subject-card" data-subject="Python"><h3>Python</h3></div>
+    </div>
+  </div>
+
+  <div id="notesPage" class="notes-page">
+    <button class="back-btn" id="backBtn">← Back</button>
+    <h2 id="subjectTitle"></h2>
+    <div class="upload-section">
+      <label class="upload-label">Upload Notes</label>
+      <input type="file" id="fileInput" accept=".pdf,.txt,.doc,.docx,.png,.jpg">
+      <div class="file-info" id="fileInfo">No file uploaded</div>
+    </div>
+  </div>
+
+  <footer>© 2025 NotesHub | Built by Nua</footer>
+
+  <script>
+    const searchBar = document.getElementById('searchBar');
+    const subjectsContainer = document.getElementById('subjectsContainer');
+    const subjects = subjectsContainer.getElementsByClassName('subject-card');
+
+    const mainPage = document.getElementById('mainPage');
+    const notesPage = document.getElementById('notesPage');
+    const subjectTitle = document.getElementById('subjectTitle');
+    const backBtn = document.getElementById('backBtn');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const uploadLabel = document.querySelector('.upload-label');
+
+    let currentSubject = null;
+
+    // Search filter
+    searchBar.addEventListener('keyup', function(e) {
+      const searchText = e.target.value.toLowerCase();
+      for (let subject of subjects) {
+        let subjectName = subject.textContent.toLowerCase();
+        subject.style.display = subjectName.includes(searchText) ? 'block' : 'none';
+      }
+    });
+
+    // When subject clicked
+    Array.from(subjects).forEach(card => {
+      card.addEventListener('click', () => {
+        currentSubject = card.dataset.subject;
+        subjectTitle.textContent = currentSubject + " Notes";
+        mainPage.style.display = "none";
+        notesPage.classList.add('active');
+
+        const savedFile = localStorage.getItem(currentSubject);
+        if (savedFile) {
+          const fileData = JSON.parse(savedFile);
+          fileInfo.innerHTML = `<a href="${fileData.url}" download="${fileData.name}">${fileData.name}</a>`;
+        } else {
+          fileInfo.textContent = "No file uploaded";
+        }
+      });
+    });
+
+    backBtn.addEventListener('click', () => {
+      notesPage.classList.remove('active');
+      mainPage.style.display = "block";
+    });
+
+    uploadLabel.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 200 * 1024) {
+        alert("❌ File too large! Max allowed size: 200 KB");
+        fileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const fileData = {
+          name: file.name,
+          url: evt.target.result
+        };
+        localStorage.setItem(currentSubject, JSON.stringify(fileData));
+        fileInfo.innerHTML = `<a href="${fileData.url}" download="${fileData.name}">${fileData.name}</a>`;
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+
+</body>
+</html>
